@@ -67,6 +67,8 @@ Item {
   property int actionIndex: 0
   // The last Remove / Delete group, for Ctrl+Z: { label, fields, focus }.
   property var undoInfo: null
+  // A short confirmation under the disc ("Kept … in the dock").
+  property string notice: ""
   readonly property bool modal: radial.naming !== null || radial.actionTarget !== null
 
   // The key cheat-sheet over the disc (? or F1).
@@ -127,6 +129,7 @@ Item {
     }
     if (radial.undoInfo)
       return radial.undoInfo.label + "  ·  Ctrl+Z or click to undo"
+    if (radial.notice) return radial.notice
     var f = radial.focusItem
     if (!f) return ""
     if (radial.appFocus && f.kind === "app" && radial.windowFor(f))
@@ -491,6 +494,7 @@ Item {
 
   function openApps(id) {
     radial.scanWindows()
+    radial.menu.refreshDockPins()
     radial.ringId = id || "apps"
     var built = radial.buildGroups()
     if (built.length === 0) return false
@@ -515,6 +519,7 @@ Item {
     radial.naming = null
     radial.actionTarget = null
     radial.undoInfo = null
+    radial.notice = ""
     radial.appsOpen = false
     radial.catId = ""
     radial.query = ""
@@ -731,6 +736,12 @@ Item {
   }
 
   Timer { id: undoTimer; interval: 10000; onTriggered: radial.undoInfo = null }
+  Timer { id: noticeTimer; interval: 3000; onTriggered: radial.notice = "" }
+
+  function flash(text) {
+    radial.notice = text
+    noticeTimer.restart()
+  }
 
   function deleteGroup(id) {
     var p = radial.groupPos(id)
@@ -752,6 +763,10 @@ Item {
       ]
       if (t.row.groupId !== t.row.autoCat) a.push({ id: "reset", label: "Back to " + t.row.autoLabel, icon: "\uf0e2" })
       if (radial.catId === "recent") a.push({ id: "forget", label: "Forget", icon: "\uf1da" })
+      if (radial.menu.dockAvailable)
+        a.push(radial.menu.isDocked(t.row.appId)
+          ? { id: "undock", label: "Remove from Dock", icon: "\uf056" }
+          : { id: "dock", label: "Keep in Dock", icon: "\uf055" })
       a.push({ id: "uninstall", label: "Uninstall", icon: "\uf1f8" })
       return a
     }
@@ -794,6 +809,13 @@ Item {
     if (a.id === "pin") radial.togglePinHot()
     else if (a.id === "move") radial.startCarry()
     else if (a.id === "uninstall") radial.menu.requestDeleteSelected()
+    else if (a.id === "dock" || a.id === "undock") {
+      var dock = a.id === "dock", label = t.row.label
+      radial.menu.setDocked(t.row.appId, dock, function(ok) {
+        if (ok) radial.flash(dock ? "Kept “" + label + "” in the dock" : "Removed “" + label + "” from the dock")
+        else radial.flash(dock ? "Couldn't add “" + label + "” to the dock" : "Couldn't remove “" + label + "” from the dock")
+      })
+    }
     else if (a.id === "reset") {
       radial.menu.assignApp(t.row.appId, "")
       radial.refreshGroups()
@@ -1374,7 +1396,9 @@ Item {
       font.family: radial.menu ? radial.menu.fontFamily : ""
       font.pixelSize: Style.font.subtitle
       font.weight: btn.hot ? Font.DemiBold : Font.Normal
-      elide: Text.ElideRight
+      // The focused label is as wide as its text, so it never elides; eliding
+      // it too made its width depend on itself (a binding loop).
+      elide: btn.hot ? Text.ElideNone : Text.ElideRight
       scale: 1 / btn.scale
     }
 

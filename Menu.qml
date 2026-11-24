@@ -216,6 +216,61 @@ Item {
     root.patchState({ pins: pins })
   }
 
+  // Apps kept in Omarchy's dock (desktop ids), read through `omarchy-dock`
+  // each time the Apps ring opens. Empty on releases without the dock.
+  property var dockPins: []
+  property bool dockAvailable: false
+
+  function refreshDockPins() {
+    if (dockPinsProc.running) return
+    dockPinsProc.collected = ""
+    dockPinsProc.running = true
+  }
+
+  function isDocked(appId) {
+    return !!appId && root.dockPins.indexOf(appId) >= 0
+  }
+
+  // Changes the dock's pins; done(ok) runs once `omarchy-dock` has finished,
+  // and the pins are re-read from the dock either way.
+  function setDocked(appId, docked, done) {
+    if (!appId || !root.dockAvailable || dockSetProc.running) return false
+    dockSetProc.done = done || null
+    dockSetProc.command = ["timeout", "5", "omarchy-dock", docked ? "pin" : "unpin", appId]
+    dockSetProc.running = true
+    return true
+  }
+
+  Process {
+    id: dockSetProc
+    property var done: null
+    onExited: function(exitCode) {
+      var cb = dockSetProc.done
+      dockSetProc.done = null
+      root.refreshDockPins()
+      if (cb) cb(exitCode === 0)
+    }
+  }
+
+  Process {
+    id: dockPinsProc
+    property string collected: ""
+    // Exit 3: no dock to pin to (no `omarchy-dock`, or neither Omarchy's
+    // dock nor a clone of it is enabled).
+    command: ["bash", "-c", "command -v omarchy-dock >/dev/null || exit 3; "
+      + "timeout 2 omarchy plugin list --json 2>/dev/null | jq -e 'any(.[]; .enabled == true and (.id == \"omarchy.dock\" or .clonedFrom == \"omarchy.dock\"))' >/dev/null || exit 3; "
+      + "timeout 2 omarchy-dock pinned"]
+    stdout: SplitParser {
+      onRead: function(data) { dockPinsProc.collected += data + "\n" }
+    }
+    onExited: function(exitCode) {
+      root.dockAvailable = exitCode === 0
+      root.dockPins = exitCode === 0
+        ? dockPinsProc.collected.split("\n").map(function(s) { return s.trim() }).filter(function(s) { return s.length > 0 })
+        : []
+    }
+  }
+
   function remember(key, value) {
     var last = ({})
     for (var k in root.menuState.last) last[k] = root.menuState.last[k]
@@ -1155,6 +1210,20 @@ Item {
   function openRoute(initialMenu) {
     var id = root.resolveRoute(initialMenu)
     var entry = root.items[id]
+    // Omarchy gave Apps an action that opens the dock's app grid, so
+    // `omarchy menu summon apps` (and the radial dock's grid button) would
+    // land there. Open the radial Apps ring instead, on top of the root ring.
+    if (id === "apps") {
+      if (radial.appsOpen && root.opened && root.activeMenu === "root") return "ok"
+      root.pendingInitialMenu = "root"
+      root.openExistingMenu("root")
+      for (var i = 0; i < displayModel.count; i++)
+        if (displayModel.get(i).itemId === "apps") { root.selectedIndex = i; break }
+      if (radial.appsOpen) radial.closeApps()
+      if (radial.openApps("apps")) return "ok"
+      root.setActiveMenu("apps", true, false)
+      return "ok"
+    }
     // If the resolved id is an action (i.e. the user invoked an alias for
     // a leaf, e.g. `omarchy menu summon screenrecord-stop`), run it directly
     // instead of opening an action with no children.

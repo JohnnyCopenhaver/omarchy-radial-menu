@@ -16,6 +16,7 @@ instead of in a list, and the two menus too big for one ring, **Apps** and
 - **Favourites**: pin any app with `Ctrl+P` or from its right-click options. Pins come first in Apps and get a ★; rearrange them with `Ctrl+←`/`Ctrl+→`.
 - **Switch, don't relaunch**: apps with a window open get a dot; picking one brings its window forward (`Shift+Enter` starts another copy).
 - **Your own commands**: choose *Add command* from a group's options to put a shell command in that group (type it or paste it with `Ctrl+V`, then name it). Its own options edit, rename, run it in a terminal, or remove it.
+- **Dock**: right-click an app for *Keep in Dock* / *Remove from Dock* (Omarchy's dock). `omarchy menu summon apps` opens the Apps ring. Add the companion [Radial Dock](https://github.com/JohnnyCopenhaver/omarchy-radial-dock) plugin to make the dock's app grid button and **Super + Alt + Space** open it too.
 - **Recent**: right-click an app in Recent to *Forget* it, or Recent itself to *Clear Recent* (`Ctrl+Z` undoes either).
 - **Your own groups**: move any app to another group, or make your own groups ("Work", "Streaming"…).
   Moved apps stay put; deleting one of your groups sends its apps back to their usual groups.
@@ -47,7 +48,8 @@ omarchy plugin disable jlc.radial-menu
 - Omarchy 4.x with the Quattro shell (tested on Omarchy 4.5).
 - No extra packages. The plugin runs the same `omarchy-*` commands as the
   built-in menu. It needs no root access and installs no services.
-- It never edits your Omarchy config. It only writes its own state files (see Notes).
+- It only writes its own state files (see Notes). The one exception is *Keep in Dock* /
+  *Remove from Dock*, which change the dock's pins through `omarchy dock pin` / `unpin`.
 
 ## Remove
 
@@ -74,7 +76,7 @@ rm -f ~/.local/state/omarchy/radial-menu-*.json
 | `Ctrl+P` | Pin or unpin a favourite |
 | `Ctrl+←` / `Ctrl+→` | Move a favourite earlier or later |
 | `Shift+Enter` | Start another copy of an app that's already open |
-| Right-click / `Menu` key / `Shift+F10` | Options: pin, move, uninstall; rename or delete your groups; add a command to a group; Forget / Clear Recent |
+| Right-click / `Menu` key / `Shift+F10` | Options: pin, move, keep in / remove from Dock, uninstall; rename or delete your groups; add a command to a group; Forget / Clear Recent |
 | `Ctrl+X`, then `Enter` / `Ctrl+V` | Move an app: pick it up, choose a group (or **New group**), drop it |
 | `Ctrl+N` / `F2` | New group / rename the focused group |
 | `Delete` on your group | Delete the group (its apps go back where they were) |
