@@ -12,7 +12,7 @@ instead of in a list, and the two menus too big for one ring, **Apps** and
 - Every Omarchy menu and submenu is shown as a ring. Small menus show all their items at once.
 - **Apps** groups your installed apps by freedesktop category, gathers AI apps (Claude, ChatGPT, Perplexity, Ollama…) into an AI group by name, and puts web apps in their own group.
 - **Pages**: a ring shows up to 10 items at a time. A group with more (Office often has more) gets page dots in the hub; press `PgDn` or click a dot to see the rest. An app that seems to be missing from its group is usually on the next page.
-- **Install** uses the same rings: Style, Development, Editor, AI, Gaming and the rest, plus a Packages group.
+- **Install** uses the same rings: Style, Development, Editor, AI, Gaming and the rest, plus a Packages group (Package and AUR search the full Arch catalogs). Software you already have is dimmed with a ✓ and can't be picked again.
 - **Favourites**: pin any app with `Ctrl+P` or from its right-click options. Pins come first in Apps and get a ★; rearrange them with `Ctrl+←`/`Ctrl+→`.
 - **Switch, don't relaunch**: apps with a window open get a dot; picking one brings its window forward (`Shift+Enter` starts another copy).
 - **Your own commands**: choose *Add command* from a group's options to put a shell command in that group (type it or paste it with `Ctrl+V`, then name it). Its own options edit, rename, run it in a terminal, or remove it.

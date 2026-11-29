@@ -134,9 +134,23 @@ Item {
     if (!f) return ""
     if (radial.appFocus && f.kind === "app" && radial.windowFor(f))
       return "Open  ·  Enter switches to it  ·  Shift+Enter starts another"
+    // Install and Remove rings run commands rather than open programs; say so.
+    var verb = radial.ringVerbs[radial.ringId] || ""
+    if (verb && radial.appFocus && (f.kind === "menu" || f.kind === "link"))
+      return f.label + "  ·  Enter shows more"
+    if (verb && radial.appFocus) {
+      var name = String(f.label).replace(/ ✓$/, "")
+      if (f.installed) return name + " is already installed"
+      return "Enter " + verb.toLowerCase() + "s " + name + (f.detail ? "  ·  " + f.detail : "")
+    }
     if (f.detail || radial.appFocus || !f.apps) return String(f.detail || "")
-    return f.apps.length + (f.apps.length === 1 ? " item" : " items")
+    var done = 0
+    for (var k = 0; k < f.apps.length; k++) if (f.apps[k].installed) done++
+    return f.apps.length + (f.apps.length === 1 ? " item" : " items") + (done > 0 ? "  ·  " + done + " installed" : "")
   }
+
+  // Rings whose items are actions, not programs: the verb Enter performs.
+  readonly property var ringVerbs: ({ install: "Install", remove: "Remove" })
 
   readonly property var namingPrompt: ({
     "new": "New group: ", "rename": "Rename group: ",
@@ -227,7 +241,9 @@ Item {
         glyph: String(e.icon || "•"),
         iconFont: String(e.iconFont || ""),
         label: String(m.labelFor(e) || e.label || ""),
-        detail: String(e.description || "")
+        detail: String(e.description || ""),
+        // Install rows whose `disabled:` guard says it's already on the machine.
+        installed: !!(m.isDisabled && m.isDisabled(e))
       }
     }
 
@@ -581,6 +597,7 @@ Item {
     var apps = radial.allCatApps
     if (i < 0 || i >= apps.length) return
     var it = apps[i]
+    if (it.installed) { radial.flash(String(it.label).replace(/ ✓$/, "") + " is already installed"); return }
     radial.menu.remember("ring:" + radial.ringId, { cat: radial.catId, item: it.itemId })
     var win = it.kind === "app" && !newCopy ? radial.windowFor(it) : ""
     if (win) radial.menu.switchToWindow(it.appId, win)
@@ -1667,6 +1684,9 @@ Item {
 
         readonly property bool hot: radial.menu && radial.menu.cursorActive && slot.index === radial.menu.selectedIndex
         readonly property bool isApp: slot.kind === "app"
+        // Already-installed Install rows: dimmed, and Enter/click do nothing.
+        readonly property bool installed: { var r = radial.model ? radial.model.get(slot.index) : null; return !!(r && r.disabled) }
+        opacity: slot.installed ? 0.4 : 1
         // Start at twelve o'clock and go clockwise.
         readonly property real angle: -Math.PI / 2 + 2 * Math.PI * slot.index / Math.max(1, radial.count)
         readonly property real distance: radial.ringRadius * (0.72 + 0.28 * radial.reveal)
@@ -1819,7 +1839,7 @@ Item {
         x: scene.width / 2 + Math.cos(app.angle) * app.distance - width / 2
         y: scene.height / 2 + Math.sin(app.angle) * app.distance - height / 2
         opacity: radial.appReveal * (radial.searching && radial.matchScore(app.modelData) < 0 ? 0.25 : 1)
-          * (radial.actionTarget ? 0.3 : 1)
+          * (radial.actionTarget ? 0.3 : 1) * (app.modelData.installed ? 0.4 : 1)
         accentStart: radial.accentA(radial.catPos)
         accentEnd: radial.accentB(radial.catPos)
         hint: radial.actionTarget ? "" : radial.hintFor(app.index)
@@ -1948,7 +1968,7 @@ Item {
         : radial.actionTarget ? "← → choose  ·  1–9 pick  ·  Enter do it  ·  Esc close"
         : radial.carry ? "← → choose a group  ·  1–9 drop there  ·  Enter / Ctrl+V drop  ·  Esc cancel"
         : radial.appsOpen
-        ? "Type to search  ·  1–9 pick  ·  ← → move" + (radial.pageCount > 1 && radial.catId !== "" ? "  ·  PgUp/PgDn pages" : "") + "  ·  Enter open  ·  Esc back  ·  ? help"
+        ? "Type to search  ·  1–9 pick  ·  ← → move" + (radial.pageCount > 1 && radial.catId !== "" ? "  ·  PgUp/PgDn pages" : "") + "  ·  Enter " + (radial.focusLevel === 2 && radial.ringVerbs[radial.ringId] ? radial.ringVerbs[radial.ringId].toLowerCase() : "open") + "  ·  Esc back  ·  ? help"
         : (radial.atRoot ? "Type to search  ·  ← → to move  ·  Esc to close  ·  ? help" : "Type to search  ·  ← → to move  ·  Backspace to go back  ·  ? help")
       color: radial.menu ? radial.menu.foreground : "white"
       opacity: 0.45
