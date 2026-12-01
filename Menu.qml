@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import qs.services
 import "MenuModel.js" as MenuModel
@@ -90,17 +91,17 @@ Item {
   property bool deleteConfirmOpen: false
   property var deleteTarget: null
   onOpenedChanged: if (!opened) { deleteConfirmOpen = false; deleteTarget = null }
-  // Bound to the central [menu] section in shell.toml via Color.qml.
+  // Bound to the central [menu] section in shell.toml via Commons.Color.qml.
   // Each color already includes its alpha companion (composed in the
   // singleton), so consumers can drop them straight into a Rectangle.
-  property color background: Color.menu.background
-  property color foreground: Color.menu.text
-  property color border: Color.menu.border
+  property color background: Commons.Color.menu.background
+  property color foreground: Commons.Color.menu.text
+  property color border: Commons.Color.menu.border
   property var borderSpec: Border.surfaceSpec("menu", "border", border, Math.max(1, Style.space(2)))
-  property color scrim: Color.menu.scrim
-  property color selectedBackground: Color.menu.selectedBackground
-  property color selectedText: Color.menu.selectedText
-  property color selectedBorder: Color.menu.selectedBorder
+  property color scrim: Commons.Color.menu.scrim
+  property color selectedBackground: Commons.Color.menu.selectedBackground
+  property color selectedText: Commons.Color.menu.selectedText
+  property color selectedBorder: Commons.Color.menu.selectedBorder
   property var selectedBorderSpec: Border.surfaceSpec("menu", "selected-border", selectedBorder, 0)
   readonly property real rowReservedBorderLeft: Border.left(selectedBorderSpec)
   readonly property real rowReservedBorderRight: Border.right(selectedBorderSpec)
@@ -140,9 +141,9 @@ Item {
   // The ring's two-tone gradient comes from the theme palette: cyan → magenta
   // (falling back to color6 / color5, then to the accent) so it follows
   // whatever theme is current.
-  property color ringStart: Color.accent
-  property color ringEnd: Color.accent
-  property color glow: Color.accent
+  property color ringStart: Commons.Color.accent
+  property color ringEnd: Commons.Color.accent
+  property color glow: Commons.Color.accent
   // Per-category ring colors, taken from the theme's named palette.
   property var accentPalette: []
 
@@ -369,9 +370,9 @@ Item {
       var match = lines[i].match(/^\s*([A-Za-z0-9_-]+)\s*=\s*["']?(#[0-9A-Fa-f]{6})/)
       if (match) values[match[1]] = match[2]
     }
-    root.ringStart = values["cyan"] || values["color6"] || Color.accent
-    root.ringEnd = values["magenta"] || values["color5"] || Qt.lighter(Color.accent, 1.4)
-    root.glow = values["accent"] || Color.accent
+    root.ringStart = values["cyan"] || values["color6"] || Commons.Color.accent
+    root.ringEnd = values["magenta"] || values["color5"] || Qt.lighter(Commons.Color.accent, 1.4)
+    root.glow = values["accent"] || Commons.Color.accent
     var palette = []
     var names = ["cyan", "magenta", "green", "orange", "yellow", "blue", "red"]
     for (var n = 0; n < names.length; n++) if (values[names[n]]) palette.push(values[names[n]])
@@ -380,7 +381,7 @@ Item {
 
   FileView {
     id: paletteFile
-    path: Color.currentThemePath + "/colors.toml"
+    path: Commons.Color.currentThemePath + "/colors.toml"
     watchChanges: false
     printErrors: false
     onLoaded: root.loadPalette(text())

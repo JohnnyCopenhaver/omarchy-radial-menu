@@ -4,17 +4,19 @@ import qs.Ui
 BarWidget {
   id: root
   moduleName: "omarchy.menu"
+  fixedEdge: "center"
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  // On a left/right bar the slot spans the bar's width (root.barSize) and the
+  // icon keeps a square slot; on top/bottom it follows the button.
+  implicitWidth: root.vertical ? root.barSize : button.implicitWidth
+  implicitHeight: root.vertical ? button.implicitHeight : root.barSize
 
-  WidgetButton {
+  BarIconButton {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "\ue900"
+    text: ""
     fontFamily: "omarchy"
-    horizontalMargin: 7.5
     onPressed: function(button) {
       if (!root.bar) return
       if (button === Qt.RightButton) root.bar.run("xdg-terminal-exec")
