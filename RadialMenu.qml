@@ -597,7 +597,13 @@ Item {
     var apps = radial.allCatApps
     if (i < 0 || i >= apps.length) return
     var it = apps[i]
-    if (it.installed) { radial.flash(String(it.label).replace(/ ✓$/, "") + " is already installed"); return }
+    // `it` is a snapshot from when the ring was built; the guard batch may
+    // have landed since, so ask the menu for the entry's state right now.
+    var live = it.kind === "app" ? null : radial.menu.item(it.itemId)
+    if (it.installed || (live && radial.menu.isDisabled(live))) {
+      radial.flash(String(it.label).replace(/ ✓$/, "") + " is already installed")
+      return
+    }
     radial.menu.remember("ring:" + radial.ringId, { cat: radial.catId, item: it.itemId })
     var win = it.kind === "app" && !newCopy ? radial.windowFor(it) : ""
     if (win) radial.menu.switchToWindow(it.appId, win)

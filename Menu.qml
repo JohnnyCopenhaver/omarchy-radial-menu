@@ -1059,7 +1059,8 @@ Item {
     if (index < 0 || index >= displayModel.count) return
 
     var row = displayModel.get(index)
-    if (row.disabled) return
+    // The row may predate the latest guard batch; check the entry as it is now.
+    if (row.disabled || root.isDisabled(root.item(row.itemId))) return
     root.remember("menu:" + root.activeMenu, row.itemId)
     var ringTarget = row.target || row.itemId
     // Omarchy 4.5 gave Apps an action (the dock's app grid), making it kind
@@ -1237,6 +1238,8 @@ Item {
     // a leaf, e.g. `omarchy menu summon screenrecord-stop`), run it directly
     // instead of opening an action with no children.
     if (entry && entry.kind === "action" && entry.action) {
+      // Same guard as a picked row: an install that is already done is inert.
+      if (root.isDisabled(entry)) return "disabled"
       root.cancel()
       root.runAction(entry.action)
       return "ok"
