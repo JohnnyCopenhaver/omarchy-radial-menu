@@ -2077,6 +2077,17 @@ Item {
           }
         }
 
+        // Points people at the companion plugin (jlc.radial-dock).
+        Text {
+          anchors.horizontalCenter: parent.horizontalCenter
+          textFormat: Text.PlainText
+          text: "Also try Radial Dock: the dock's app grid button and Super+Alt+Space open the Apps ring"
+          color: radial.menu ? radial.menu.foreground : "white"
+          opacity: 0.7
+          font.family: radial.menu ? radial.menu.fontFamily : ""
+          font.pixelSize: Style.font.subtitle
+        }
+
         Text {
           anchors.horizontalCenter: parent.horizontalCenter
           textFormat: Text.PlainText

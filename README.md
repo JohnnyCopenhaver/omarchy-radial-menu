@@ -43,6 +43,17 @@ To go back to the stock menu:
 omarchy plugin disable jlc.radial-menu
 ```
 
+### Also try: Radial Dock
+
+[Radial Dock](https://github.com/JohnnyCopenhaver/omarchy-radial-dock) is the
+companion plugin for Omarchy's dock. With it, the dock's app grid button and
+**Super + Alt + Space** open the radial Apps ring instead of the stock app grid.
+It replaces the built-in dock and otherwise works the same:
+
+```bash
+omarchy plugin add https://github.com/JohnnyCopenhaver/omarchy-radial-dock.git --enable
+```
+
 ## Requirements
 
 - Omarchy 4.x with the Quattro shell (tested on Omarchy 4.5).
